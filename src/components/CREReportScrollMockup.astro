@@ -128,11 +128,13 @@ const sections = [
 <script>
   const stage = document.querySelector<HTMLElement>('[data-report-scroll-demo]');
   const content = stage?.querySelector<HTMLElement>('.cre-report-stage__content');
-  const screen = content?.querySelector<HTMLElement>('.cre-report-laptop__screen');
+  const laptop = content?.querySelector<HTMLElement>('.cre-report-laptop');
+  const screen = laptop?.querySelector<HTMLElement>('.cre-report-laptop__screen');
   const header = document.querySelector<HTMLElement>('.navbar-logo-left');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const desktopScroll = window.matchMedia('(min-width: 992px) and (hover: hover) and (pointer: fine)');
 
-  if (stage && content && screen) {
+  if (stage && content && laptop && screen) {
     let pending = false;
     let previousProgress = '';
 
@@ -143,11 +145,14 @@ const sections = [
       const stageTop = stage.getBoundingClientRect().top;
       const viewportHeight = window.innerHeight;
       const screenTop = screen.offsetTop;
-      const startTop = Math.min(
-        stageTop + window.scrollY - 48,
-        viewportHeight * 0.5,
-        viewportHeight - screenTop - screen.offsetHeight - 24,
-      );
+      const stagePageTop = stageTop + window.scrollY;
+      const startTop = desktopScroll.matches
+        ? Math.min(stagePageTop, (viewportHeight - laptop.offsetHeight) * 0.5)
+        : Math.min(
+            stagePageTop - 48,
+            viewportHeight * 0.5,
+            viewportHeight - screenTop - screen.offsetHeight - 24,
+          );
       const headerInset = (header?.offsetHeight ?? 0) + 16;
       const laptopTravel = Math.max(24, startTop + screenTop - headerInset);
       const extraScroll = stage.offsetHeight - content.offsetHeight;
@@ -169,6 +174,7 @@ const sections = [
 
     const syncMotion = () => {
       stage.classList.toggle('is-scroll-animated', !reducedMotion.matches);
+      stage.classList.toggle('is-desktop-scroll', desktopScroll.matches);
       if (reducedMotion.matches) {
         stage.style.removeProperty('--report-scroll-progress');
         previousProgress = '';
@@ -181,5 +187,6 @@ const sections = [
     window.addEventListener('resize', requestUpdate, { passive: true });
     document.fonts.ready.then(requestUpdate);
     reducedMotion.addEventListener?.('change', syncMotion);
+    desktopScroll.addEventListener?.('change', syncMotion);
   }
 </script>

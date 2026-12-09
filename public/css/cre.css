@@ -588,6 +588,9 @@
     max-width:min(1060px,128svh);
     padding-block-end:var(--report-scroll-space);
   }
+  .cre-page .title-img-wrapper[data-report-scroll-demo].is-scroll-animated.is-desktop-scroll{
+    --report-scroll-space:clamp(0px,150svh - 135px,1260px);
+  }
   .is-scroll-animated .cre-report-stage__content{
     transform:translate3d(0,calc(var(--report-scroll-progress) * var(--report-scroll-space)),0);
   }
